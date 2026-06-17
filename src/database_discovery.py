@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from .utils import ensure_dir
+from utils import ensure_dir
 
 # Default locations to scan for Trellis projects
 DEFAULT_TRELLIS_SCAN_DIRS = [

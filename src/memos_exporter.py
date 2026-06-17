@@ -4,7 +4,7 @@ import sqlite3
 import uuid
 from pathlib import Path
 
-from .utils import ensure_dir, normalize_ts, slugify, ts_to_iso
+from utils import ensure_dir, normalize_ts, slugify, ts_to_iso
 
 # Value filtering thresholds
 VALUE_THRESHOLD = 0.3
@@ -98,27 +98,52 @@ def export_memos_traces(
 
         profile = row["owner_profile_id"] or "unknown"
         session = row["session_id"] or "unknown"
+        episode = row["episode_id"] or ""
+        agent_kind = row["owner_agent_kind"] or "unknown"
+        workspace = row["owner_workspace_id"] or ""
         ts = row["ts"]
+        turn_id = row["turn_id"]
         tags = row["tags_json"] or "[]"
         summary = row["summary"] or ""
         user_text = row["user_text"] or ""
         agent_text = row["agent_text"] or ""
         agent_thinking = row["agent_thinking"] or ""
         reflection = row["reflection"] or ""
+        tool_calls = row["tool_calls_json"] or "[]"
+        error_sigs = row["error_signatures_json"] or "[]"
+        value = row["value"] or 0
+        alpha = row["alpha"] or 0
+        r_human = row["r_human"]
+        priority = row["priority"] or 0
 
         # Build Markdown content
+        optional_meta = [
+            ("Workspace", workspace),
+            ("Episode", episode),
+            ("Human Reward", r_human if r_human is not None else ""),
+        ]
         lines = [
             f"# MemOS Trace: {trace_id}",
             "",
             f"**Profile:** {profile}",
+            f"**Agent Kind:** {agent_kind}",
+        ]
+        for label, val in optional_meta:
+            if val not in (None, ""):
+                lines.append(f"**{label}:** {val}")
+        lines.extend([
             f"**Session:** {session}",
+            f"**Turn:** {turn_id}",
             f"**Type:** trace",
             f"**Time:** {ts_to_iso(ts)}",
             f"**Tags:** {tags}",
+            f"**Value:** {value}",
+            f"**Priority:** {priority}",
+            f"**Alpha:** {alpha}",
             "",
             "---",
             "",
-        ]
+        ])
 
         if summary:
             lines.extend(["## Summary", "", summary, ""])
@@ -128,8 +153,12 @@ def export_memos_traces(
             lines.extend(["## Agent", "", agent_text, ""])
         if agent_thinking:
             lines.extend(["## Thinking", "", agent_thinking, ""])
+        if tool_calls and tool_calls != "[]":
+            lines.extend(["## Tool Calls", "", f"```json\n{tool_calls}\n```", ""])
         if reflection:
             lines.extend(["## Reflection", "", reflection, ""])
+        if error_sigs and error_sigs != "[]":
+            lines.extend(["## Error Signatures", "", f"```json\n{error_sigs}\n```", ""])
 
         md = "\n".join(lines)
 

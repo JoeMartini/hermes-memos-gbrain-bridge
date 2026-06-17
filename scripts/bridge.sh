@@ -26,9 +26,8 @@ trap 'rm -f "$LOCK_FILE"' EXIT
 
 echo "[$(date)] Starting bridge sync..." >> "$LOG_FILE"
 
-# Run bridge with auto-discovery and incremental sync
+# Run bridge with incremental sync (auto-discovery is default)
 python3 "$SCRIPT_DIR/bridge.py" \
-    --auto-discover \
     >> "$LOG_FILE" 2>&1
 
 EXIT_CODE=$?

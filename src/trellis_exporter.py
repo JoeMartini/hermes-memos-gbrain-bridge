@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from .utils import ensure_dir, slugify
+from utils import ensure_dir, slugify
 
 
 def _read_text_safe(filepath: Path) -> str | None:
